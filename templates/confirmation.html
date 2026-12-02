@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Booking Confirmed - CineBook</title>
+
+    <!-- html2canvas for Screenshot -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+            color: white;
+
+            background:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.55),
+                    rgba(0, 0, 0, 0.75)
+                ),
+                url("{{ url_for('static', filename='images/cinebook-bg.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+
+            padding: 30px 15px;
+        }
+
+        /* TICKET */
+
+        .ticket {
+            width: 850px;
+            max-width: 100%;
+            background: white;
+            color: #222;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+        }
+
+        /* HEADER */
+
+        .ticket-header {
+            background: #e50914;
+            color: white;
+            padding: 22px 30px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .confirmed {
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        /* CONTENT */
+
+        .ticket-content {
+            display: flex;
+            padding: 30px;
+            gap: 30px;
+        }
+
+        .poster {
+            width: 220px;
+            height: 320px;
+            object-fit: cover;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .details {
+            flex: 1;
+        }
+
+        .movie-title {
+            font-size: 32px;
+            margin-top: 0;
+            margin-bottom: 25px;
+        }
+
+        .detail-row {
+            display: flex;
+            margin-bottom: 18px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 12px;
+        }
+
+        .label {
+            width: 150px;
+            font-weight: bold;
+            color: #777;
+        }
+
+        .value {
+            font-weight: bold;
+            color: #222;
+        }
+
+        /* SEATS */
+
+        .seat-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .seat {
+            background: #222;
+            color: white;
+            padding: 7px 12px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        /* PRICE */
+
+        .price-section {
+            background: #f5f5f5;
+            padding: 20px 30px;
+        }
+
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+        }
+
+        .total {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e50914;
+            border-top: 2px solid #ddd;
+            padding-top: 15px;
+            margin-top: 15px;
+        }
+
+        /* FOOTER */
+
+        .ticket-footer {
+            padding: 25px 30px;
+            text-align: center;
+            border-top: 2px dashed #ccc;
+        }
+
+        .booking-id {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 20px;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        button,
+        .home-btn {
+            border: none;
+            padding: 12px 25px;
+            border-radius: 7px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        /* PRINT BUTTON */
+
+        .print-btn {
+            background: #e50914;
+            color: white;
+        }
+
+        .print-btn:hover {
+            background: #b20710;
+        }
+
+        /* SCREENSHOT BUTTON */
+
+        .screenshot-btn {
+            background: #198754;
+            color: white;
+        }
+
+        .screenshot-btn:hover {
+            background: #146c43;
+        }
+
+        /* HOME BUTTON */
+
+        .home-btn {
+            background: #222;
+            color: white;
+        }
+
+        .home-btn:hover {
+            background: #444;
+        }
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            .ticket-content {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .poster {
+                width: 180px;
+                height: 260px;
+            }
+
+            .detail-row {
+                text-align: left;
+            }
+
+            .label {
+                width: 120px;
+            }
+
+            .movie-title {
+                font-size: 25px;
+            }
+
+            .ticket-header {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .buttons {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        /* PRINT */
+
+        @media print {
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .ticket {
+                box-shadow: none;
+                width: 100%;
+            }
+
+            .buttons {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ENTIRE TICKET -->
+<div class="ticket" id="ticket">
+
+    <!-- HEADER -->
+
+    <div class="ticket-header">
+
+        <div class="logo">
+            🎬 CineBook
+        </div>
+
+        <div class="confirmed">
+            ✅ BOOKING CONFIRMED
+        </div>
+
+    </div>
+
+
+    <!-- CONTENT -->
+
+    <div class="ticket-content">
+
+        <!-- MOVIE POSTER -->
+
+        <div>
+            <img
+                class="poster"
+                src="{{ url_for('static', filename='posters/' + movie.poster) }}"
+                alt="{{ movie.title }}"
+            >
+        </div>
+
+
+        <!-- BOOKING DETAILS -->
+
+        <div class="details">
+
+            <h1 class="movie-title">
+                {{ movie.title }}
+            </h1>
+
+
+            <!-- DATE -->
+
+            <div class="detail-row">
+
+                <div class="label">
+                    📅 Date
+                </div>
+
+                <div class="value">
+                    {{ booking.booking_date }}
+                </div>
+
+            </div>
+
+
+            <!-- SHOW TIME -->
+
+            <div class="detail-row">
+
+                <div class="label">
+                    🕐 Show Time
+                </div>
+
+                <div class="value">
+                    {{ booking.show_time }}
+                </div>
+
+            </div>
+
+
+            <!-- SEATS -->
+
+            <div class="detail-row">
+
+                <div class="label">
+                    🎟️ Seats
+                </div>
+
+                <div class="value seat-list">
+
+                    {% for seat in booking.seats.split(',') %}
+
+                        <span class="seat">
+                            {{ seat }}
+                        </span>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+            <!-- CUSTOMER -->
+
+            <div class="detail-row">
+
+                <div class="label">
+                    👤 Customer
+                </div>
+
+                <div class="value">
+                    {{ session["user_name"] }}
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PRICE -->
+
+    <div class="price-section">
+
+        <div class="price-row">
+
+            <span>
+                Regular Seats
+            </span>
+
+            <span>
+                {{ regular_count }} × ₹150
+            </span>
+
+        </div>
+
+
+        <div class="price-row">
+
+            <span>
+                Premium Seats
+            </span>
+
+            <span>
+                {{ premium_count }} × ₹200
+            </span>
+
+        </div>
+
+
+        <div class="price-row total">
+
+            <span>
+                Total Amount
+            </span>
+
+            <span>
+                ₹{{ total_amount }}
+            </span>
+
+        </div>
+
+    </div>
+
+
+    <!-- FOOTER -->
+
+    <div class="ticket-footer">
+
+        <div class="booking-id">
+
+            Booking ID:
+            <strong>#{{ booking.id }}</strong>
+
+        </div>
+
+
+        <!-- BUTTONS -->
+
+        <div class="buttons">
+
+            <!-- PRINT -->
+
+            <button
+                class="print-btn"
+                onclick="window.print()"
+            >
+                🖨️ Print Ticket
+            </button>
+
+
+            <!-- SCREENSHOT -->
+
+            <button
+                class="screenshot-btn"
+                onclick="takeScreenshot()"
+            >
+                📸 Screenshot Ticket
+            </button>
+
+
+            <!-- HOME -->
+
+            <a
+                href="{{ url_for('home') }}"
+                class="home-btn"
+            >
+                🏠 Back to Home
+            </a>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- SCREENSHOT JAVASCRIPT -->
+
+<script>
+function takeScreenshot() {
+
+    const ticket = document.getElementById("ticket");
+
+    html2canvas(ticket, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff"
+    }).then(function(canvas) {
+
+        const link = document.createElement("a");
+
+        link.download = "CineBook_Ticket_{{ booking.id }}.png";
+
+        link.href = canvas.toDataURL("image/png");
+
+        link.click();
+
+    }).catch(function(error) {
+
+        console.error("Screenshot Error:", error);
+
+        alert("Screenshot failed. Please try again.");
+
+    });
+}
+</script>
+
+
+</body>
+</html>
+

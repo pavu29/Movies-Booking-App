@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>CineBook - Seat Booking</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+
+            font-family: Arial, sans-serif;
+
+            color: white;
+            text-align: center;
+
+            background:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.20),
+                    rgba(0, 0, 0, 0.35)
+                ),
+                url("{{ url_for('static', filename='images/cinebook-bg.jpg') }}");
+
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+        }
+
+
+        .page-container {
+            width: 100%;
+            max-width: 1100px;
+
+            margin: auto;
+            padding: 30px;
+
+            background: rgba(0, 0, 0, 0.62);
+
+            border-radius: 20px;
+
+            box-shadow:
+                0 15px 50px rgba(0, 0, 0, 0.8);
+
+            backdrop-filter: blur(3px);
+        }
+
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 25px;
+
+            font-size: 36px;
+
+            text-shadow:
+                0 3px 10px rgba(0, 0, 0, 0.9);
+        }
+
+
+        h2 {
+            margin-top: 22px;
+            margin-bottom: 10px;
+
+            font-size: 21px;
+
+            text-shadow:
+                0 2px 8px rgba(0, 0, 0, 0.9);
+        }
+
+
+        select {
+            padding: 12px 18px;
+            margin: 5px;
+
+            min-width: 190px;
+
+            border: none;
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            background: white;
+            color: #111;
+
+            cursor: pointer;
+        }
+
+
+        #seats {
+            margin-top: 30px;
+
+            padding: 25px 10px 35px;
+
+            background: rgba(0, 0, 0, 0.50);
+
+            border-radius: 18px;
+
+            overflow-x: auto;
+        }
+
+
+        /* SCREEN */
+
+        .screen {
+            width: 75%;
+            max-width: 750px;
+
+            margin: 0 auto 45px;
+
+            padding: 13px;
+
+            background: white;
+            color: #111;
+
+            border-radius: 50% 50% 12px 12px;
+
+            font-size: 18px;
+            font-weight: bold;
+
+            letter-spacing: 2px;
+
+            box-shadow:
+                0 5px 25px rgba(255,255,255,0.5);
+        }
+
+
+        /* CATEGORY TITLE */
+
+        .category-title {
+            margin: 25px 0 15px;
+
+            font-size: 18px;
+            font-weight: bold;
+
+            color: white;
+        }
+
+
+        .regular-title {
+            color: #ffffff;
+        }
+
+
+        .premium-title {
+            color: #ffd700;
+        }
+
+
+        /* ROW */
+
+        .seat-row {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            margin: 12px 0;
+
+            min-width: 650px;
+        }
+
+
+        /* ROW LETTER */
+
+        .row-label {
+            width: 30px;
+
+            margin-right: 12px;
+
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+
+        /* SEAT */
+
+        .seat {
+            width: 48px;
+            height: 45px;
+
+            margin: 4px;
+
+            border: none;
+
+            border-radius:
+                10px 10px 5px 5px;
+
+            color: white;
+
+            font-size: 13px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 4px 8px rgba(0,0,0,0.6);
+
+            transition: 0.2s;
+        }
+
+
+        /* REGULAR SEAT */
+
+        .regular-seat {
+            background: #555;
+        }
+
+
+        .regular-seat:hover {
+            background: #777;
+
+            transform: translateY(-3px);
+        }
+
+
+        /* PREMIUM SEAT */
+
+        .premium-seat {
+            background: #8a6d00;
+        }
+
+
+        .premium-seat:hover {
+            background: #b89400;
+
+            transform: translateY(-3px);
+        }
+
+
+        /* SELECTED */
+
+        .selected {
+            background: #16a34a !important;
+
+            box-shadow:
+                0 0 15px
+                rgba(22,163,74,0.9);
+        }
+
+
+        /* BOOKED */
+
+        .booked {
+            background: #e50914 !important;
+
+            cursor: not-allowed;
+
+            opacity: 0.85;
+        }
+
+
+        /* CENTER AISLE */
+
+        .aisle {
+            width: 35px;
+            min-width: 35px;
+        }
+
+
+        /* SELECTED INFO */
+
+        #selectedInfo {
+            margin-top: 25px;
+
+            padding: 18px;
+
+            border-radius: 10px;
+
+            background:
+                rgba(0,0,0,0.65);
+
+            font-size: 18px;
+            font-weight: bold;
+
+            line-height: 1.7;
+        }
+
+
+        /* LEGEND */
+
+        .legend {
+            display: flex;
+
+            justify-content: center;
+            align-items: center;
+
+            flex-wrap: wrap;
+
+            gap: 25px;
+
+            margin-top: 25px;
+        }
+
+
+        .legend-item {
+            display: flex;
+
+            align-items: center;
+
+            gap: 8px;
+
+            font-size: 14px;
+        }
+
+
+        .legend-box {
+            width: 22px;
+            height: 22px;
+
+            border-radius: 5px;
+        }
+
+
+        .available-box {
+            background: #555;
+        }
+
+
+        .premium-box {
+            background: #8a6d00;
+        }
+
+
+        .selected-box {
+            background: #16a34a;
+        }
+
+
+        .booked-box {
+            background: #e50914;
+        }
+
+
+        /* BOOK BUTTON */
+
+        .book-btn {
+            margin-top: 30px;
+
+            padding: 14px 30px;
+
+            border: none;
+
+            border-radius: 8px;
+
+            background: #e50914;
+
+            color: white;
+
+            font-size: 17px;
+            font-weight: bold;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 5px 15px rgba(0,0,0,0.5);
+
+            transition: 0.3s;
+        }
+
+
+        .book-btn:hover {
+            background: #b20710;
+
+            transform: scale(1.05);
+        }
+
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            body {
+                padding: 10px;
+            }
+
+
+            .page-container {
+                padding: 15px;
+            }
+
+
+            h1 {
+                font-size: 28px;
+            }
+
+
+            .screen {
+                width: 90%;
+            }
+
+
+            .seat {
+                width: 40px;
+                height: 38px;
+
+                margin: 3px;
+
+                font-size: 11px;
+            }
+
+
+            .aisle {
+                width: 22px;
+                min-width: 22px;
+            }
+
+
+            .seat-row {
+                min-width: 570px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<div class="page-container">
+
+
+    <!-- MOVIE -->
+
+    <h1>
+        🎬 {{ movie.title }}
+    </h1>
+
+
+    <!-- DATE -->
+
+    <h2>
+        Select Date 📅
+    </h2>
+
+
+    <select id="bookingDate"></select>
+
+
+    <!-- SHOW -->
+
+    <h2>
+        Select Your Show 🎬
+    </h2>
+
+
+    <select id="showTime">
+
+        <option value="10:00 AM">
+            10:00 AM
+        </option>
+
+        <option value="2:00 PM">
+            2:00 PM
+        </option>
+
+        <option value="6:00 PM">
+            6:00 PM
+        </option>
+
+    </select>
+
+
+    <!-- SEATS -->
+
+    <h2>
+        Select Your Seats 🎟️
+    </h2>
+
+
+    <div id="seats">
+
+        <div class="screen">
+            SCREEN
+        </div>
+
+    </div>
+
+
+    <!-- LEGEND -->
+
+    <div class="legend">
+
+
+        <div class="legend-item">
+
+            <div class="legend-box available-box"></div>
+
+            Regular ₹150
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-box premium-box"></div>
+
+            Premium ₹200
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-box selected-box"></div>
+
+            Selected
+
+        </div>
+
+
+        <div class="legend-item">
+
+            <div class="legend-box booked-box"></div>
+
+            Booked
+
+        </div>
+
+
+    </div>
+
+
+    <!-- SELECTED INFO -->
+
+    <div id="selectedInfo">
+
+        Selected Seats: None
+
+    </div>
+
+
+    <!-- BOOK -->
+
+    <button
+        class="book-btn"
+        onclick="bookSeats()">
+
+        Book Selected Seats 🎟️
+
+    </button>
+
+
+</div>
+
+
+
+<script>
+
+
+// ==========================================
+// VARIABLES
+// ==========================================
+
+let selectedSeats = [];
+
+let bookedSeats = [];
+
+
+// ==========================================
+// ELEMENTS
+// ==========================================
+
+const bookingDate =
+    document.getElementById(
+        "bookingDate"
+    );
+
+
+const showTime =
+    document.getElementById(
+        "showTime"
+    );
+
+
+const seatsContainer =
+    document.getElementById(
+        "seats"
+    );
+
+
+const selectedInfo =
+    document.getElementById(
+        "selectedInfo"
+    );
+
+
+
+// ==========================================
+// PRICES
+// ==========================================
+
+const regularPrice = 150;
+
+const premiumPrice = 200;
+
+
+
+// ==========================================
+// CREATE NEXT 10 DAYS
+// ==========================================
+
+const today = new Date();
+
+
+for (
+    let i = 0;
+    i < 10;
+    i++
+) {
+
+
+    const date =
+        new Date(today);
+
+
+    date.setDate(
+        today.getDate() + i
+    );
+
+
+    const year =
+        date.getFullYear();
+
+
+    const month =
+        String(
+            date.getMonth() + 1
+        ).padStart(2, "0");
+
+
+    const day =
+        String(
+            date.getDate()
+        ).padStart(2, "0");
+
+
+    const dateValue =
+        year +
+        "-" +
+        month +
+        "-" +
+        day;
+
+
+    const option =
+        document.createElement(
+            "option"
+        );
+
+
+    option.value =
+        dateValue;
+
+
+    option.textContent =
+        date.toLocaleDateString(
+            "en-IN",
+            {
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            }
+        );
+
+
+    bookingDate.appendChild(
+        option
+    );
+
+}
+
+
+
+// ==========================================
+// ROWS
+// ==========================================
+
+const rows = [
+
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H"
+
+];
+
+
+// ==========================================
+// COLUMNS
+// ==========================================
+
+const cols = [
+
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+
+];
+
+
+
+// ==========================================
+// GET SEAT PRICE
+// ==========================================
+
+function getSeatPrice(seatNumber) {
+
+
+    const row =
+        seatNumber.charAt(0);
+
+
+    if (
+        ["A", "B", "C", "D"]
+        .includes(row)
+    ) {
+
+        return regularPrice;
+
+    }
+
+
+    return premiumPrice;
+
+}
+
+
+
+// ==========================================
+// LOAD BOOKED SEATS
+// ==========================================
+
+function loadBookedSeats() {
+
+
+    const selectedDate =
+        bookingDate.value;
+
+
+    const selectedShow =
+        showTime.value;
+
+
+    const url =
+        "/booked-seats/{{ movie.id }}" +
+        "?booking_date=" +
+        encodeURIComponent(
+            selectedDate
+        ) +
+        "&show_time=" +
+        encodeURIComponent(
+            selectedShow
+        );
+
+
+    fetch(url)
+
+
+        .then(
+            function(response) {
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        "Failed to load seats"
+                    );
+
+                }
+
+                return response.json();
+
+            }
+        )
+
+
+        .then(
+            function(data) {
+
+
+                bookedSeats =
+                    data.bookedSeats || [];
+
+
+                selectedSeats = [];
+
+
+                updateSelectedInfo();
+
+
+                createSeats();
+
+            }
+        )
+
+
+        .catch(
+            function(error) {
+
+                console.log(error);
+
+                alert(
+                    "Unable to load booked seats"
+                );
+
+            }
+        );
+
+}
+
+
+
+// ==========================================
+// CREATE SEATS
+// ==========================================
+
+function createSeats() {
+
+
+    seatsContainer.innerHTML = `
+
+        <div class="screen">
+            SCREEN
+        </div>
+
+    `;
+
+
+    rows.forEach(
+        function(row) {
+
+
+            // PREMIUM TITLE
+
+            if (row === "E") {
+
+                const premiumTitle =
+                    document.createElement(
+                        "div"
+                    );
+
+                premiumTitle.className =
+                    "category-title premium-title";
+
+                premiumTitle.innerText =
+                    "⭐ PREMIUM SEATS - ₹200";
+
+                seatsContainer.appendChild(
+                    premiumTitle
+                );
+
+            }
+
+
+            const rowDiv =
+                document.createElement(
+                    "div"
+                );
+
+
+            rowDiv.className =
+                "seat-row";
+
+
+            // ROW LABEL
+
+            const rowLabel =
+                document.createElement(
+                    "div"
+                );
+
+
+            rowLabel.className =
+                "row-label";
+
+
+            rowLabel.innerText =
+                row;
+
+
+            rowDiv.appendChild(
+                rowLabel
+            );
+
+
+            // CREATE SEATS
+
+            cols.forEach(
+                function(col, index) {
+
+
+                    // CENTER AISLE
+
+                    if (index === 5) {
+
+
+                        const aisle =
+                            document.createElement(
+                                "div"
+                            );
+
+
+                        aisle.className =
+                            "aisle";
+
+
+                        rowDiv.appendChild(
+                            aisle
+                        );
+
+                    }
+
+
+                    const seatNumber =
+                        row + col;
+
+
+                    const button =
+                        document.createElement(
+                            "button"
+                        );
+
+
+                    button.innerText =
+                        seatNumber;
+
+
+                    button.className =
+                        "seat";
+
+
+                    // PRICE CATEGORY
+
+                    if (
+                        ["A", "B", "C", "D"]
+                        .includes(row)
+                    ) {
+
+                        button.classList.add(
+                            "regular-seat"
+                        );
+
+                    }
+
+                    else {
+
+                        button.classList.add(
+                            "premium-seat"
+                        );
+
+                    }
+
+
+                    // BOOKED
+
+                    if (
+                        bookedSeats.includes(
+                            seatNumber
+                        )
+                    ) {
+
+
+                        button.classList.add(
+                            "booked"
+                        );
+
+
+                        button.disabled =
+                            true;
+
+                    }
+
+
+                    // CLICK
+
+                    button.onclick =
+                        function() {
+
+
+                            if (
+                                bookedSeats.includes(
+                                    seatNumber
+                                )
+                            ) {
+
+                                return;
+
+                            }
+
+
+                            // REMOVE
+
+                            if (
+                                selectedSeats.includes(
+                                    seatNumber
+                                )
+                            ) {
+
+
+                                selectedSeats =
+                                    selectedSeats.filter(
+                                        function(seat) {
+
+                                            return (
+                                                seat !==
+                                                seatNumber
+                                            );
+
+                                        }
+                                    );
+
+
+                                button.classList.remove(
+                                    "selected"
+                                );
+
+                            }
+
+
+                            // SELECT
+
+                            else {
+
+
+                                selectedSeats.push(
+                                    seatNumber
+                                );
+
+
+                                button.classList.add(
+                                    "selected"
+                                );
+
+                            }
+
+
+                            updateSelectedInfo();
+
+                        };
+
+
+                    rowDiv.appendChild(
+                        button
+                    );
+
+                }
+            );
+
+
+            seatsContainer.appendChild(
+                rowDiv
+            );
+
+        }
+    );
+
+}
+
+
+
+// ==========================================
+// UPDATE TOTAL
+// ==========================================
+
+function updateSelectedInfo() {
+
+
+    if (
+        selectedSeats.length === 0
+    ) {
+
+
+        selectedInfo.innerHTML =
+            "Selected Seats: None";
+
+        return;
+
+    }
+
+
+    let regularCount = 0;
+
+    let premiumCount = 0;
+
+
+    selectedSeats.forEach(
+        function(seat) {
+
+
+            if (
+                ["A", "B", "C", "D"]
+                .includes(
+                    seat.charAt(0)
+                )
+            ) {
+
+                regularCount++;
+
+            }
+
+            else {
+
+                premiumCount++;
+
+            }
+
+        }
+    );
+
+
+    const regularTotal =
+        regularCount *
+        regularPrice;
+
+
+    const premiumTotal =
+        premiumCount *
+        premiumPrice;
+
+
+    const total =
+        regularTotal +
+        premiumTotal;
+
+
+    selectedInfo.innerHTML =
+
+        "💺 Selected Seats: " +
+
+        selectedSeats.join(", ") +
+
+        "<br>" +
+
+        "Regular: " +
+        regularCount +
+        " × ₹150 = ₹" +
+        regularTotal +
+
+        "<br>" +
+
+        "Premium: " +
+        premiumCount +
+        " × ₹200 = ₹" +
+        premiumTotal +
+
+        "<br>" +
+
+        "💰 Total Amount: ₹" +
+        total;
+
+}
+
+
+
+// ==========================================
+// DATE CHANGE
+// ==========================================
+
+bookingDate.addEventListener(
+    "change",
+    function() {
+
+        selectedSeats = [];
+
+        loadBookedSeats();
+
+    }
+);
+
+
+
+// ==========================================
+// SHOW CHANGE
+// ==========================================
+
+showTime.addEventListener(
+    "change",
+    function() {
+
+        selectedSeats = [];
+
+        loadBookedSeats();
+
+    }
+);
+
+
+
+// ==========================================
+// BOOK SEATS
+// ==========================================
+
+function bookSeats() {
+
+
+    if (
+        selectedSeats.length === 0
+    ) {
+
+
+        alert(
+            "Please select at least one seat"
+        );
+
+
+        return;
+
+    }
+
+
+    const selectedDate =
+        bookingDate.value;
+
+
+    const selectedShow =
+        showTime.value;
+
+
+    let totalAmount = 0;
+
+
+    selectedSeats.forEach(
+        function(seat) {
+
+            totalAmount +=
+                getSeatPrice(seat);
+
+        }
+    );
+
+
+    fetch(
+        "/book-seats",
+        {
+
+            method: "POST",
+
+            headers: {
+
+                "Content-Type":
+                    "application/json"
+
+            },
+
+            body: JSON.stringify({
+
+                movie_id:
+                    Number(
+                        "{{ movie.id }}"
+                    ),
+
+                seats:
+                    selectedSeats,
+
+                booking_date:
+                    selectedDate,
+
+                show_time:
+                    selectedShow,
+
+                total_amount:
+                    totalAmount
+
+            })
+
+        }
+    )
+
+
+    .then(
+        function(response) {
+
+            return response.json();
+
+        }
+    )
+
+
+    .then(
+        function(data) {
+
+
+            if (
+                data.message ===
+                "Booking Successful"
+            ) {
+
+
+                alert(
+
+                    "Booking Successful 🎉" +
+
+                    "\n\nDate : " +
+                    selectedDate +
+
+                    "\nShow : " +
+                    selectedShow +
+
+                    "\nSeats : " +
+                    selectedSeats.join(", ") +
+
+                    "\nTotal : ₹" +
+                    totalAmount
+
+                );
+
+
+                window.location.href =
+                    "/confirmation";
+
+            }
+
+
+            else {
+
+
+                alert(
+                    data.message ||
+                    "Booking Failed"
+                );
+
+
+                loadBookedSeats();
+
+            }
+
+        }
+    )
+
+
+    .catch(
+        function(error) {
+
+
+            console.log(error);
+
+
+            alert(
+                "Booking Failed"
+            );
+
+        }
+    );
+
+}
+
+
+
+// ==========================================
+// INITIAL LOAD
+// ==========================================
+
+loadBookedSeats();
+
+
+</script>
+
+
+</body>
+
+</html>

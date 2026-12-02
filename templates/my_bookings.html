@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>My Bookings - CineBook</title>
+
+    <!-- Screenshot Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+
+            margin: 0;
+
+            font-family: Arial, sans-serif;
+
+            color: white;
+
+            min-height: 100vh;
+
+            background:
+                linear-gradient(
+                    rgba(0, 0, 0, 0.55),
+                    rgba(0, 0, 0, 0.75)
+                ),
+                url("{{ url_for('static', filename='images/cinebook-bg.jpg') }}");
+
+            background-size: cover;
+
+            background-position: center;
+
+            background-attachment: fixed;
+        }
+
+
+        /* NAVBAR */
+
+        .navbar {
+
+            height: 70px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            padding: 0 50px;
+
+            background: rgba(0, 0, 0, 0.85);
+
+            border-bottom: 1px solid rgba(255,255,255,0.15);
+        }
+
+
+        .logo {
+
+            font-size: 28px;
+
+            font-weight: bold;
+
+            color: #e50914;
+        }
+
+
+        .nav-links {
+
+            display: flex;
+
+            gap: 25px;
+        }
+
+
+        .nav-links a {
+
+            color: white;
+
+            text-decoration: none;
+
+            font-size: 15px;
+
+            font-weight: bold;
+        }
+
+
+        .nav-links a:hover {
+
+            color: #e50914;
+        }
+
+
+        /* PAGE */
+
+        .container {
+
+            width: 90%;
+
+            max-width: 1100px;
+
+            margin: 40px auto;
+        }
+
+
+        h1 {
+
+            text-align: center;
+
+            font-size: 35px;
+
+            margin-bottom: 35px;
+        }
+
+
+        /* BOOKING CARD */
+
+        .booking-card {
+
+            background: rgba(20, 20, 20, 0.95);
+
+            border-radius: 15px;
+
+            margin-bottom: 30px;
+
+            padding: 25px;
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            gap: 25px;
+
+            border: 1px solid rgba(255,255,255,0.12);
+
+            box-shadow:
+                0 10px 30px rgba(0,0,0,0.4);
+        }
+
+
+        .movie-info {
+
+            flex: 1;
+        }
+
+
+        .movie-title {
+
+            font-size: 25px;
+
+            font-weight: bold;
+
+            color: #ff3b3b;
+
+            margin-bottom: 15px;
+        }
+
+
+        .info {
+
+            margin: 8px 0;
+
+            color: #ddd;
+        }
+
+
+        .info strong {
+
+            color: white;
+        }
+
+
+        /* SEATS */
+
+        .seats {
+
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 6px;
+
+            margin-top: 8px;
+        }
+
+
+        .seat {
+
+            background: #e50914;
+
+            padding: 6px 10px;
+
+            border-radius: 5px;
+
+            font-size: 13px;
+
+            font-weight: bold;
+        }
+
+
+        .booking-id {
+
+            color: #aaa;
+
+            font-size: 13px;
+
+            margin-top: 15px;
+        }
+
+
+        /* RIGHT SIDE */
+
+        .booking-right {
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+            gap: 15px;
+        }
+
+
+        /* STATUS */
+
+        .status {
+
+            background: #168a3a;
+
+            padding: 8px 14px;
+
+            border-radius: 20px;
+
+            font-size: 13px;
+
+            font-weight: bold;
+
+            white-space: nowrap;
+        }
+
+
+        /* SCREENSHOT BUTTON */
+
+        .screenshot-btn {
+
+            border: none;
+
+            background: #e50914;
+
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 7px;
+
+            font-size: 14px;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            transition: 0.3s;
+        }
+
+
+        .screenshot-btn:hover {
+
+            background: #ff1a25;
+
+            transform: scale(1.05);
+        }
+
+
+        .screenshot-btn:active {
+
+            transform: scale(0.97);
+        }
+
+
+        /* EMPTY */
+
+        .empty {
+
+            text-align: center;
+
+            background: rgba(20,20,20,0.9);
+
+            padding: 50px;
+
+            border-radius: 15px;
+        }
+
+
+        .empty h2 {
+
+            margin-bottom: 15px;
+        }
+
+
+        .empty a {
+
+            display: inline-block;
+
+            background: #e50914;
+
+            color: white;
+
+            padding: 12px 25px;
+
+            border-radius: 7px;
+
+            text-decoration: none;
+
+            font-weight: bold;
+        }
+
+
+        /* MOBILE */
+
+        @media (max-width: 700px) {
+
+            .navbar {
+
+                padding: 0 20px;
+            }
+
+
+            .logo {
+
+                font-size: 21px;
+            }
+
+
+            .nav-links {
+
+                gap: 10px;
+            }
+
+
+            .nav-links a {
+
+                font-size: 12px;
+            }
+
+
+            .booking-card {
+
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+
+            .booking-right {
+
+                width: 100%;
+
+                align-items: flex-start;
+            }
+
+
+            .screenshot-btn {
+
+                width: 100%;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+
+<!-- NAVBAR -->
+
+<div class="navbar">
+
+    <div class="logo">
+        🎬 CineBook
+    </div>
+
+
+    <div class="nav-links">
+
+        <a href="{{ url_for('home') }}">
+            Home
+        </a>
+
+        <a href="{{ url_for('my_bookings') }}">
+            My Bookings
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+
+<!-- CONTENT -->
+
+<div class="container">
+
+    <h1>
+        🎟️ My Bookings
+    </h1>
+
+
+    {% if bookings %}
+
+
+        {% for booking in bookings %}
+
+        <!-- BOOKING CARD -->
+
+        <div class="booking-card"
+             id="booking-{{ booking.id }}">
+
+
+            <div class="movie-info">
+
+
+                <div class="movie-title">
+
+                    🎬 {{ booking.movie_title }}
+
+                </div>
+
+
+                <div class="info">
+
+                    📅
+
+                    <strong>Date:</strong>
+
+                    {{ booking.booking_date }}
+
+                </div>
+
+
+                <div class="info">
+
+                    🕐
+
+                    <strong>Show:</strong>
+
+                    {{ booking.show_time }}
+
+                </div>
+
+
+                <div class="info">
+
+                    🎟️
+
+                    <strong>Seat:</strong>
+
+
+                    <div class="seats">
+
+                        <span class="seat">
+
+                            {{ booking.seat_number }}
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="booking-id">
+
+                    Booking ID:
+
+                    #{{ booking.id }}
+
+                </div>
+
+
+            </div>
+
+
+            <!-- RIGHT SIDE -->
+
+            <div class="booking-right">
+
+
+                <div class="status">
+
+                    ✅ Confirmed
+
+                </div>
+
+
+                <button
+                    class="screenshot-btn"
+                    onclick="takeScreenshot('booking-{{ booking.id }}', '{{ booking.movie_title }}')">
+
+                    📸 Screenshot Ticket
+
+                </button>
+
+
+            </div>
+
+
+        </div>
+
+        {% endfor %}
+
+
+    {% else %}
+
+
+        <!-- EMPTY -->
+
+        <div class="empty">
+
+            <h2>
+
+                🎬 No Bookings Yet
+
+            </h2>
+
+
+            <p>
+
+                You haven't booked any movies yet.
+
+            </p>
+
+
+            <a href="{{ url_for('home') }}">
+
+                Browse Movies
+
+            </a>
+
+        </div>
+
+
+    {% endif %}
+
+
+</div>
+
+
+
+<script>
+
+function takeScreenshot(cardId, movieName) {
+
+    const card = document.getElementById(cardId);
+
+    if (!card) {
+
+        alert("Booking ticket not found!");
+
+        return;
+    }
+
+
+    html2canvas(card, {
+
+        backgroundColor: "#141414",
+
+        scale: 2,
+
+        useCORS: true
+
+    }).then(function(canvas) {
+
+
+        const link = document.createElement("a");
+
+
+        const safeMovieName = movieName
+            .replace(/[^a-z0-9]/gi, "_");
+
+
+        link.download =
+            "CineBook_" +
+            safeMovieName +
+            "_Ticket.png";
+
+
+        link.href = canvas.toDataURL("image/png");
+
+
+        link.click();
+
+
+    }).catch(function(error) {
+
+        console.error(error);
+
+        alert("Unable to take screenshot.");
+
+    });
+
+}
+
+</script>
+
+
+</body>
+
+</html>
+</html>

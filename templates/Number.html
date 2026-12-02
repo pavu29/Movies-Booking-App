@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seat Booking</title>
+
+    <style>
+        body{
+            background:#111;
+            color:white;
+            font-family:Arial;
+            text-align:center;
+        }
+
+        .seat{
+            width:60px;
+            height:60px;
+            margin:5px;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+            background:#444;
+            color:white;
+        }
+
+        .selected{
+            background:green;
+        }
+
+        .booked{
+            background:red;
+            cursor:not-allowed;
+        }
+
+        #seats{
+            margin-top:20px;
+        }
+
+        .book-btn{
+            margin-top:20px;
+            padding:10px 20px;
+            background:red;
+            color:white;
+            border:none;
+            border-radius:5px;
+            cursor:pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>{{ movie.title }}</h1>
+
+    <h2>Select Your Seats 🎟</h2>
+
+    <div id="seats"></div>
+
+    <button class="book-btn" onclick="bookSeats()">
+        Book Selected Seats
+    </button>
+
+<script>
+let selectedSeats = [];
+let bookedSeats = [];
+
+const rows = ["A","B","C"];
+const cols = [1,2,3,4,5];
+
+// load already booked seats
+fetch("/booked-seats/{{ movie.id }}")
+.then(res => res.json())
+.then(data => {
+    bookedSeats = data.bookedSeats;
+    createSeats();
+});
+
+function createSeats() {
+    const container = document.getElementById("seats");
+
+    rows.forEach(row => {
+        const rowDiv = document.createElement("div");
+
+        cols.forEach(col => {
+            const seat = row + col;
+
+            const btn = document.createElement("button");
+            btn.innerText = seat;
+            btn.className = "seat";
+
+            if(bookedSeats.includes(seat)){
+                btn.classList.add("booked");
+            }
+
+            btn.onclick = () => {
+                if(btn.classList.contains("booked")) return;
+
+                if(selectedSeats.includes(seat)){
+                    selectedSeats = selectedSeats.filter(s => s !== seat);
+                    btn.classList.remove("selected");
+                } else {
+                    selectedSeats.push(seat);
+                    btn.classList.add("selected");
+                }
+            };
+
+            rowDiv.appendChild(btn);
+        });
+
+        container.appendChild(rowDiv);
+    });
+}
+
+function bookSeats() {
+
+    if(selectedSeats.length === 0){
+        alert("Please select seats first");
+        return;
+    }
+
+    fetch("/book-seats", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            movie_id: N{{ movie.id }},
+            seats: selectedSeats
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message + "\nTotal: ₹" + data.total_amount);
+        location.reload();
+    })
+    .catch(err => {
+        console.log(err);
+        alert("Something went wrong");
+    });
+}
+</script>
+
+</body>
+</html>
